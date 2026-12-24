@@ -1,6 +1,6 @@
 import React from 'react';
 import { XPProgressBar } from './XPProgressBar';
-import { GameState } from '../state/gameState';
+import { activeStreak, GameState } from '../state/gameState';
 
 interface HeaderBarProps {
   isLive: boolean;
@@ -8,6 +8,7 @@ interface HeaderBarProps {
 }
 
 export function HeaderBar({ isLive, gameState }: HeaderBarProps) {
+  const streak = activeStreak(gameState);
   return (
     <header className="border-b border-vybe-border bg-vybe-panel">
       <div className="flex items-center justify-between px-4 py-3">
@@ -15,9 +16,9 @@ export function HeaderBar({ isLive, gameState }: HeaderBarProps) {
           VYBE EXPLAIN
         </span>
         <div className="flex items-center gap-3">
-          {gameState.streak > 0 && (
+          {streak > 0 && (
             <span className="text-[10px] font-bold tracking-wider text-vybe-stadium-gold opacity-70">
-              🔥 {gameState.streak}
+              🔥 {streak}
             </span>
           )}
           <span

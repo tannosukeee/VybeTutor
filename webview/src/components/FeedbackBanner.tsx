@@ -10,6 +10,8 @@ interface FeedbackBannerProps {
   quizExplanation?: string;
   onContinue?: () => void;
   onTryEasier?: () => void;
+  isLoadingNext?: boolean;
+  nextError?: string;
 }
 
 export function FeedbackBanner({
@@ -22,6 +24,8 @@ export function FeedbackBanner({
   quizExplanation,
   onContinue,
   onTryEasier,
+  isLoadingNext = false,
+  nextError,
 }: FeedbackBannerProps) {
   if (isCorrect) {
     return (
@@ -40,12 +44,18 @@ export function FeedbackBanner({
             {quizExplanation}
           </p>
         )}
+        {nextError && (
+          <p role="alert" className="text-xs text-vybe-error leading-relaxed mt-3">
+            {nextError}
+          </p>
+        )}
         {onContinue && (
           <button
             onClick={onContinue}
-            className="w-full mt-3 px-4 py-3 rounded border border-vybe-mustang-gold bg-vybe-poly-green/30 text-sm font-bold text-vybe-mustang-gold hover:bg-vybe-poly-green/50 transition-colors"
+            disabled={isLoadingNext}
+            className="w-full mt-3 px-4 py-3 rounded border border-vybe-mustang-gold bg-vybe-poly-green/30 text-sm font-bold text-vybe-mustang-gold hover:bg-vybe-poly-green/50 transition-colors disabled:opacity-60 disabled:cursor-wait"
           >
-            Next Challenge
+            {isLoadingNext ? 'Writing a question…' : 'Next Challenge'}
           </button>
         )}
       </div>
@@ -81,12 +91,18 @@ export function FeedbackBanner({
           </p>
         </details>
       )}
+      {nextError && (
+        <p role="alert" className="text-xs text-vybe-error leading-relaxed mt-3">
+          {nextError}
+        </p>
+      )}
       {onTryEasier && (
         <button
           onClick={onTryEasier}
-          className="w-full mt-3 px-4 py-3 rounded border border-vybe-border bg-vybe-card-raised text-sm font-bold text-vybe-text hover:border-vybe-mustang-gold hover:text-vybe-mustang-gold transition-colors"
+          disabled={isLoadingNext}
+          className="w-full mt-3 px-4 py-3 rounded border border-vybe-border bg-vybe-card-raised text-sm font-bold text-vybe-text hover:border-vybe-mustang-gold hover:text-vybe-mustang-gold transition-colors disabled:opacity-60 disabled:cursor-wait"
         >
-          Try Easier Question
+          {isLoadingNext ? 'Writing a question…' : 'Try Easier Question'}
         </button>
       )}
     </div>

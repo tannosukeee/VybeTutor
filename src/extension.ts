@@ -5,7 +5,7 @@ import { registerShowMoreFromInlineCommand } from "./commands/showMoreFromInline
 import { registerExplainAutoDetectedCommand } from "./commands/explainAutoDetected";
 import { registerSetApiKeyCommand } from "./commands/setApiKey";
 import { getStoredGameState, saveGameState } from "./services/gameStateStore";
-import { getTutorResponse } from "./ai/geminiService";
+import { TutorSession } from "./services/tutorSession";
 import { TutorViewProvider } from "./views/TutorViewProvider";
 import { InlineExplainService } from "./services/inlineExplain";
 import { InlineExplainHoverProvider } from "./providers/InlineExplainHoverProvider";
@@ -18,7 +18,9 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider(
       TutorViewProvider.viewType,
-      provider
+      provider,
+      // Keeps the current explanation and quiz when the sidebar is hidden.
+      { webviewOptions: { retainContextWhenHidden: true } }
     )
   );
 
@@ -66,6 +68,8 @@ export function activate(context: vscode.ExtensionContext): void {
 
   registerExplainAutoDetectedCommand(context, autoExplainCodeLensProvider);
 
+  const session = new TutorSession(context, provider);
+
   provider.onDidReceiveMessage(async (message) => {
     if (message.type === "ready") {
       const storedGameState = getStoredGameState(context);
@@ -78,46 +82,16 @@ export function activate(context: vscode.ExtensionContext): void {
       await saveGameState(context, message.payload);
     }
 
-    if (message.type === "requestTutorResponse") {
-      provider.postMessage({
-        type: "loading",
-        payload: { isLoading: true },
-      });
-
-      try {
-        const response = await getTutorResponse({
-          context,
-          selectedCode: message.payload.selectedCode,
-          languageId: message.payload.languageId,
-          useMock: true,
-        });
-
-        provider.postMessage({
-          type: "tutorResponse",
-          payload: response,
-        });
-      } catch {
-        provider.postMessage({
-          type: "error",
-          payload: {
-            message: "Vybe Tutor could not generate an explanation. Try again.",
-          },
-        });
-      } finally {
-        provider.postMessage({
-          type: "loading",
-          payload: { isLoading: false },
-        });
-      }
-    }
-
-    if (message.type === "submitQuizAnswer") {
-      console.log("[Vybe Tutor] Quiz answer:", message.payload);
+    if (message.type === "requestNextQuestion") {
+      await session.nextQuestion(
+        message.payload.explanationId,
+        message.payload.difficulty
+      );
     }
   });
 
   registerOpenTutorViewCommand(context);
-  registerExplainSelectionCommand(context, provider);
+  registerExplainSelectionCommand(context, session);
   registerSetApiKeyCommand(context);
 }
 

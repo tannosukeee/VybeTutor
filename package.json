@@ -1,7 +1,7 @@
 {
   "name": "vybe-tutor",
   "displayName": "Vybe Tutor",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A local-first AI coding tutor that helps students understand code through contextual explanations and comprehension checks.",
   "publisher": "vybe-team",
   "icon": "resources/icon.png",
@@ -13,9 +13,7 @@
     "Education"
   ],
   "activationEvents": [
-    "onView:vybeTutor.tutorView",
-    "onCommand:vybeTutor.openTutorView",
-    "onCommand:vybeTutor.explainSelection"
+    "onStartupFinished"
   ],
   "contributes": {
     "commands": [
@@ -57,6 +55,11 @@
     "configuration": {
       "title": "Vybe Tutor",
       "properties": {
+        "vybeTutor.model": {
+          "type": "string",
+          "default": "gemini-3.5-flash-lite",
+          "description": "Gemini model used for explanations and quiz questions."
+        },
         "vybeTutor.autoDetect.enabled": {
           "type": "boolean",
           "default": true,
@@ -76,21 +79,22 @@
     "build": "npx esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
     "build:webview": "cd webview && npx vite build",
     "watch": "tsc -watch -p tsconfig.json",
-    "test": "tsc -p tsconfig.json --noEmit",
-    "vscode:prepublish": "npm run build && npm run build:webview"
+    "test": "vitest run && npm --prefix webview test",
+    "vscode:prepublish": "npm run build && npm run build:webview",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p webview/tsconfig.json --noEmit"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tannosukeee/KiroHacks.git"
+    "url": "git+https://github.com/tannosukeee/VybeTutor.git"
   },
   "keywords": [],
   "author": "",
   "license": "MIT",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/tannosukeee/KiroHacks/issues"
+    "url": "https://github.com/tannosukeee/VybeTutor/issues"
   },
-  "homepage": "https://github.com/tannosukeee/KiroHacks#readme",
+  "homepage": "https://github.com/tannosukeee/VybeTutor#readme",
   "dependencies": {
     "@google/genai": "^1.51.0",
     "@modelcontextprotocol/sdk": "^1.29.0",
@@ -101,14 +105,15 @@
     "@types/react": "^18.2.48",
     "@types/react-dom": "^18.2.18",
     "@types/vscode": "1.85.0",
-    "@vitejs/plugin-react": "^4.2.1",
+    "@vitejs/plugin-react": "^6.0.0",
     "autoprefixer": "^10.4.17",
-    "esbuild": "^0.19.12",
+    "esbuild": "^0.28.2",
     "postcss": "^8.4.33",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "tailwindcss": "^3.4.1",
     "typescript": "^6.0.3",
-    "vite": "^5.0.12"
+    "vite": "^8.0.10",
+    "vitest": "^4.1.5"
   }
 }
