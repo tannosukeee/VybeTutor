@@ -26,10 +26,6 @@
         "title": "Vybe Tutor: Explain Selection"
       },
       {
-        "command": "vybeTutor.showMoreFromInline",
-        "title": "Vybe Tutor: Show More from Inline"
-      },
-      {
         "command": "vybeTutor.setApiKey",
         "title": "Vybe Tutor: Set Gemini API Key"
       }

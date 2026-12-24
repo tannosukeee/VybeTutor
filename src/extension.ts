@@ -1,14 +1,12 @@
 import * as vscode from "vscode";
 import { registerExplainSelectionCommand } from "./commands/explainSelection";
 import { registerOpenTutorViewCommand } from "./commands/openTutorView";
-import { registerShowMoreFromInlineCommand } from "./commands/showMoreFromInline";
 import { registerExplainAutoDetectedCommand } from "./commands/explainAutoDetected";
 import { registerSetApiKeyCommand } from "./commands/setApiKey";
 import { getStoredGameState, saveGameState } from "./services/gameStateStore";
 import { TutorSession } from "./services/tutorSession";
 import { TutorViewProvider } from "./views/TutorViewProvider";
-import { InlineExplainService } from "./services/inlineExplain";
-import { InlineExplainHoverProvider } from "./providers/InlineExplainHoverProvider";
+import { ExplainHoverProvider } from "./providers/ExplainHoverProvider";
 import { AutoInsertDetectionService } from "./services/autoInsertDetect";
 import { AutoExplainCodeLensProvider } from "./providers/AutoExplainCodeLensProvider";
 
@@ -24,29 +22,11 @@ export function activate(context: vscode.ExtensionContext): void {
     )
   );
 
-  // --- Inline Explain (Stage 4) ---
-  const inlineService = new InlineExplainService();
-  const hoverProvider = new InlineExplainHoverProvider(inlineService);
-
-  // Register hover provider for all file-scheme documents
+  // Hovering over selected code offers an "Explain this code" link.
+  // VS Code shows it only when the mouse rests on the selection.
   context.subscriptions.push(
-    vscode.languages.registerHoverProvider({ scheme: 'file' }, hoverProvider)
+    vscode.languages.registerHoverProvider({ scheme: 'file' }, new ExplainHoverProvider())
   );
-
-  // Listen for selection changes, debounce, and trigger hover
-  context.subscriptions.push(
-    vscode.window.onDidChangeTextEditorSelection((event) => {
-      inlineService.handleSelectionChange(event, () => {
-        vscode.commands.executeCommand('editor.action.showHover');
-      });
-    })
-  );
-
-  // Clean up inline service on deactivate
-  context.subscriptions.push({ dispose: () => inlineService.dispose() });
-
-  // Register Show More from Inline command
-  registerShowMoreFromInlineCommand(context, inlineService, provider);
 
   // --- Auto-detect pasted / AI-accepted code blocks ---
   const autoDetectService = new AutoInsertDetectionService();

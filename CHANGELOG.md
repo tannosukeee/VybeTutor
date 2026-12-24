@@ -18,6 +18,11 @@ All notable changes to the "Vybe Tutor" extension will be documented in this fil
 
 ### Changed
 - A missing API key asks for one instead of showing a made-up explanation.
+- Hovering over selected code shows only an "Explain this code" link. Gemini is called only when you click it.
+
+### Removed
+- The popup that opened by itself after every selection, and its sample explanations, which did not describe your code.
+- The "Vybe Tutor: Show More from Inline" command. Use the hover link or "Vybe Tutor: Explain Selection".
 
 ## [0.2.0] - 2026-07-26
 
