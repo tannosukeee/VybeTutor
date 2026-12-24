@@ -1,3 +1,5 @@
+const REPO = 'https://github.com/tannosukeee/VybeTutor';
+
 const linkGroups = [
   {
     title: 'Product',
@@ -5,25 +7,16 @@ const linkGroups = [
       { label: 'How it works', href: '#how-it-works' },
       { label: 'Features', href: '#features' },
       { label: 'Inside VS Code', href: '#inside-vscode' },
-      { label: 'Changelog', href: '#' },
+      { label: 'FAQ', href: '#faq' },
     ],
   },
   {
-    title: 'Community',
+    title: 'Project',
     links: [
-      { label: 'Discord', href: '#' },
-      { label: 'GitHub', href: 'https://github.com/vybe-tutor' },
-      { label: 'Blog', href: '#' },
-      { label: 'Status', href: '#' },
-    ],
-  },
-  {
-    title: 'Company',
-    links: [
-      { label: 'About', href: '#' },
-      { label: 'For educators', href: '#for-students' },
-      { label: 'Privacy', href: '#' },
-      { label: 'Contact', href: '#' },
+      { label: 'GitHub', href: REPO },
+      { label: 'Changelog', href: `${REPO}/blob/main/CHANGELOG.md` },
+      { label: 'Report an issue', href: `${REPO}/issues` },
+      { label: 'Privacy', href: `${REPO}#privacy` },
     ],
   },
 ];
@@ -47,16 +40,16 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-gray-500 text-sm leading-relaxed mb-4">
-              A Cal Poly capstone project turning AI-assisted coding from a shortcut into a study tool. Made in San Luis Obispo.
+              Turning AI-assisted coding from a shortcut into a study tool. Built at KiroHacks 2026 by Naomi, Brian, Tan and Valerie.
             </p>
             <div className="font-mono text-xs text-gray-400 space-y-1">
-              <p>Built by · Naomi · Brian · Tan · Valerie</p>
-              <p>Powered by Gemini · Local-first</p>
+              <p>Free · Bring your own Gemini API key</p>
+              <p>Progress stored locally · Selected code sent to Google</p>
             </div>
           </div>
 
           {/* Links */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-8">
+          <div className="grid grid-cols-2 gap-8">
             {linkGroups.map((group) => (
               <div key={group.title}>
                 <h4 className="text-green-900 font-mono font-bold text-xs tracking-wider uppercase mb-3">
@@ -84,7 +77,7 @@ export default function Footer() {
         <div className="border-t border-green-900/10 pt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm text-gray-400">
           <div className="flex items-center gap-2">
             <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="h-6 w-auto opacity-40" />
-            <span>&copy; 2026 Vybe Tutor — A Cal Poly student project.</span>
+            <span>&copy; 2026 Vybe Tutor</span>
           </div>
           <span className="font-mono text-xs">Learn by doing.</span>
         </div>

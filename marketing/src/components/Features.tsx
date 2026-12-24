@@ -4,63 +4,43 @@ interface Feature {
   icon: string;
   name: string;
   desc: string;
-  tag: string;
 }
 
 const features: Feature[] = [
   {
     icon: '⬇',
-    name: 'One-click install',
-    desc: 'Add to VS Code Marketplace in a single click. No accounts, no sign-up, no setup wizard you\u2019ll abandon halfway through.',
-    tag: 'Req #1 · Must have',
+    name: 'Free, with your own API key',
+    desc: 'Install Vybe Tutor free from the VS Code Marketplace. You bring your own Gemini API key, and Vybe asks for it the first time you explain code.',
   },
   {
     icon: '⤷',
-    name: 'Real-time code explanation',
-    desc: 'On save or accept, Vybe explains the changed block in plain English \u2014 context-aware, language-aware, and right next to your cursor.',
-    tag: 'Req #2 · Must have',
+    name: 'Explain the code you select',
+    desc: 'Select code and choose Explain from the hover link, the Command Palette, or the prompt above a large pasted block. A plain-language explanation and its key concepts appear in the sidebar.',
   },
   {
     icon: '?',
     name: 'Comprehension quizzes',
-    desc: '1\u20133 questions per explanation block \u2014 multiple choice or fill-in. Verify understanding before you ship the next line.',
-    tag: 'Req #3 · Must have',
+    desc: 'Every explanation comes with a multiple-choice question about the code you selected. Want another? Ask for the next challenge.',
   },
   {
     icon: '★',
     name: 'XP, levels & streaks',
-    desc: '10 XP per correct answer, 5 XP per explanation read, daily streak multipliers. Levels 1\u201310 from Syntax Padawan to Architecture Wizard.',
-    tag: 'Req #4 · Must have',
+    desc: '5 XP for every answer, 10 more when it\u2019s correct, and 5 more when you get it right after a miss. Every 100 XP is a new level, up to level 10, plus a daily streak.',
   },
   {
     icon: '↻',
     name: 'Adaptive difficulty',
-    desc: 'Miss a question? The next one on that concept gets easier. Recover, and Vybe walks you back up to where you started.',
-    tag: 'Req #5 · Should have',
-  },
-  {
-    icon: '≡',
-    name: 'Syllabus-aware',
-    desc: 'Drop in a PDF syllabus or .txt notes. Vybe parses your weekly topics so explanations use your class\u2019s vocabulary.',
-    tag: 'Req #6 · Should have',
+    desc: 'Miss a question? The next one gets easier. Recover, and Vybe walks you back up to where you were. Two right in a row, and the questions get harder.',
   },
   {
     icon: '{ }',
-    name: 'Multi-language support',
-    desc: 'Python, JavaScript, Java, and C++ at launch. Auto-detected from file extension \u2014 no manual switching.',
-    tag: 'Req #7 · Should have',
-  },
-  {
-    icon: '→',
-    name: 'Guided walkthrough',
-    desc: 'First-time tooltips show every panel, button, and shortcut. Skippable. Re-openable from settings.',
-    tag: 'Req #8 · Could have',
+    name: 'Any language',
+    desc: 'Works on code you select in any language. Links to the official docs are Python only.',
   },
   {
     icon: '⌘',
-    name: 'Private & local-first',
-    desc: 'Mastery state lives in VS Code\u2019s local storage \u2014 never cloud-synced. Pause anytime; streaks are protected for that day.',
-    tag: 'Core principle',
+    name: 'Progress stored locally',
+    desc: 'Your XP, level and streak are stored locally in VS Code and never synced. The code you select is sent to Google\u2019s Gemini API, and only when you ask for an explanation.',
   },
 ];
 
@@ -77,7 +57,7 @@ export default function Features() {
             <em className="text-gold-500">actually</em> understand the code.
           </h2>
           <p className="text-gray-500 text-lg max-w-lg mb-14">
-            The core loop \u2014 explain → check → adapt \u2014 runs entirely in your editor, on your machine.
+            The core loop — explain → check → adapt — runs inside your editor. Your progress is stored locally; the code you select is sent to Google.
           </p>
         </AnimateIn>
 
@@ -89,8 +69,7 @@ export default function Features() {
                   {f.icon}
                 </div>
                 <h3 className="text-green-900 font-display font-bold text-xl mb-2">{f.name}</h3>
-                <p className="text-gray-500 text-base leading-relaxed mb-3">{f.desc}</p>
-                <span className="font-mono text-xs text-gray-400 uppercase tracking-wider">{f.tag}</span>
+                <p className="text-gray-500 text-base leading-relaxed">{f.desc}</p>
               </div>
             </AnimateIn>
           ))}

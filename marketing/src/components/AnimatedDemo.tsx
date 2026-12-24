@@ -4,23 +4,23 @@ import AnimateIn from './AnimateIn';
 const demoSteps = [
   {
     id: 1,
-    label: 'Write code',
-    title: 'You write or paste code',
-    description: 'Vybe detects new or changed code in your active editor — whether you typed it, pasted it, or accepted an AI suggestion.',
+    label: 'Select code',
+    title: 'You select or paste code',
+    description: 'Select the code you want to understand and choose Explain. Paste a large block or accept a big AI suggestion, and Vybe offers to explain it.',
     highlight: 'editor',
   },
   {
     id: 2,
     label: 'Explain',
-    title: 'Vybe explains line-by-line',
-    description: 'A clear, concise explanation appears in the sidebar. Key concepts are highlighted with inline code chips so you know exactly what matters.',
+    title: 'Vybe explains it',
+    description: 'A short, plain-language explanation appears in the sidebar. Key concepts are listed as chips so you know exactly what matters.',
     highlight: 'sidebar',
   },
   {
     id: 3,
     label: 'Quick check',
     title: 'A comprehension check appears',
-    description: 'One focused question tests whether you understood the core concept. It adapts to your skill level — no trick questions.',
+    description: 'One focused question about the code you selected tests whether you understood the core concept. Its difficulty adapts to how you have been answering.',
     highlight: 'quiz',
   },
   {
@@ -34,7 +34,7 @@ const demoSteps = [
     id: 5,
     label: 'Level up',
     title: 'Earn XP and level up',
-    description: 'Every correct answer earns XP. Build streaks, unlock levels, and watch your mastery grow — all stored locally.',
+    description: 'Every answer earns XP, and correct ones earn more. Build a daily streak, level up, and keep your progress stored locally.',
     highlight: 'xp',
   },
 ];
@@ -74,10 +74,10 @@ export default function AnimatedDemo() {
           <div className="text-center mb-12">
             <span className="text-gold-500 font-mono text-sm tracking-wider uppercase">See it in action</span>
             <h2 className="font-display text-4xl md:text-5xl text-green-900 font-bold mt-3 mb-4">
-              60 seconds with Vybe Tutor
+              The learning loop, step by step
             </h2>
             <p className="text-gray-500 text-lg max-w-2xl mx-auto">
-              Watch the full learning loop — from writing code to earning XP — without leaving your editor.
+              Follow the full learning loop — from selecting code to earning XP — without leaving your editor.
             </p>
           </div>
         </AnimateIn>

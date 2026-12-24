@@ -8,19 +8,19 @@ const faqs = [
   },
   {
     q: 'Will my professor know if I use it?',
-    a: 'Only if you tell them. Vybe runs locally and doesn\u2019t report usage to anyone. Your progress, streaks, and mastery data stay on your machine.',
+    a: 'Vybe doesn\u2019t report usage to anyone. Your progress, streak and XP are stored locally, and the code you select is sent to Google\u2019s Gemini API. Check your course\u2019s AI policy before you use it.',
   },
   {
     q: 'What languages are supported?',
-    a: 'Python, JavaScript, Java, and C++ are fully supported at launch. We\u2019re adding TypeScript, Go, and Rust based on student demand.',
+    a: 'It works on code you select in any language. Links to the official docs are Python only.',
   },
   {
     q: 'How does adaptive difficulty work?',
-    a: 'Vybe tracks your quiz performance locally and adjusts question difficulty automatically. Get several right in a row? Questions get harder. Struggling? Vybe offers hints and easier questions to build your confidence back up.',
+    a: 'Vybe tracks your answers locally and adjusts question difficulty automatically, from Very Easy to Challenge. Get two right in a row? Questions get harder. Miss one? You get a hint and an easier question, and Vybe walks you back up as you recover.',
   },
   {
     q: 'Does my code get sent anywhere?',
-    a: 'Only the code you select for explanation is sent to Gemini for analysis. Your full codebase, files, and progress data stay on your machine. Vybe is local-first by design.',
+    a: 'Only the code you select, and only when you ask for an explanation. It is sent to Google\u2019s Gemini API using your own API key. Your other files are not sent, and your progress is stored locally.',
   },
   {
     q: 'What happens to my streak if I skip a day?',
@@ -31,8 +31,8 @@ const faqs = [
     a: 'No. Vybe Tutor is designed to help you understand code, not write it for you. It explains what code does, why it works, and quizzes you on the concepts. You write the code \u2014 Vybe makes sure you learn from it.',
   },
   {
-    q: 'Is it really free for students?',
-    a: 'Yes. The student tier is completely free for anyone with a .edu email. Cal Poly funds the student tier. Pro and team plans cover the cost of the AI for everyone else.',
+    q: 'Is it free?',
+    a: 'Yes, the extension is free. You bring your own Gemini API key from Google, and Vybe asks for it the first time you explain code. Any limits or costs on that key are set by Google.',
   },
 ];
 
