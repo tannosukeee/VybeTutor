@@ -4,7 +4,7 @@ import { AutoExplainCodeLensProvider } from '../providers/AutoExplainCodeLensPro
 /**
  * Registers the command backing the auto-detect CodeLens. Selects the
  * detected range and delegates to explainSelection, the same way
- * showMoreFromInline reuses it from the hover link.
+ * the hover link does.
  */
 export function registerExplainAutoDetectedCommand(
   context: vscode.ExtensionContext,
