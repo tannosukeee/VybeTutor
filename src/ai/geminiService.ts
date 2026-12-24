@@ -1,13 +1,17 @@
 import * as vscode from "vscode";
+import { z } from "zod";
 import {
+  QuizQuestion,
+  QuizQuestionSchema,
   TutorResponse,
   TutorResponseSchema,
 } from "../shared/contracts";
-import { buildTutorPrompt } from "./prompts";
-import { mockTutorResponse } from "./mockTutorResponse";
-import { enrichWithDocs } from "../services/docEnricher";
+import { parseAiJson } from "./parse";
+import { buildNextQuestionPrompt, buildTutorPrompt } from "./prompts";
 
 const GEMINI_API_KEY_SECRET = "vybeTutor.apiKey";
+export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const REQUEST_TIMEOUT_MS = 45_000;
 
 export async function storeGeminiApiKey(
   context: vscode.ExtensionContext,
@@ -22,126 +26,39 @@ export async function getGeminiApiKey(
   return context.secrets.get(GEMINI_API_KEY_SECRET);
 }
 
-export async function getTutorResponse(params: {
-  context: vscode.ExtensionContext;
-  selectedCode: string;
-  languageId?: string;
-  useMock?: boolean;
-}): Promise<TutorResponse> {
-  if (params.useMock) {
-    return mockTutorResponse;
-  }
-
-  const apiKey = await getGeminiApiKey(params.context);
-
-  if (!apiKey) {
-    return {
-      ...mockTutorResponse,
-      title: "Mock Tutor Response: Missing Gemini API Key",
-      guardrail: {
-        blocked: false,
-        reason: "No Gemini API key found in VS Code SecretStorage.",
-      },
-    };
-  }
-
-  const response = await getGeminiTutorResponse({
-    apiKey,
-    selectedCode: params.selectedCode,
-    languageId: params.languageId,
-  });
-
-  // Enrich with official doc references (non-blocking — if it fails, skip)
-  try {
-    const docRefs = await enrichWithDocs(
-      response.keyConcepts,
-      params.languageId
-    );
-    if (docRefs.length > 0) {
-      response.docReferences = docRefs;
-    }
-  } catch {
-    // Doc enrichment is best-effort, don't break the tutor flow
-  }
-
-  return response;
+export function explainCode(
+  apiKey: string,
+  params: Parameters<typeof buildTutorPrompt>[0]
+): Promise<TutorResponse> {
+  return generate(apiKey, buildTutorPrompt(params), TutorResponseSchema);
 }
 
-async function getGeminiTutorResponse(params: {
-  apiKey: string;
-  selectedCode: string;
-  languageId?: string;
-}): Promise<TutorResponse> {
-  const { GoogleGenAI } = await import("@google/genai");
-  const ai = new GoogleGenAI({ apiKey: params.apiKey });
+export function generateNextQuestion(
+  apiKey: string,
+  params: Parameters<typeof buildNextQuestionPrompt>[0]
+): Promise<QuizQuestion> {
+  return generate(apiKey, buildNextQuestionPrompt(params), QuizQuestionSchema);
+}
 
-  const prompt = buildTutorPrompt({
-    selectedCode: params.selectedCode,
-    languageId: params.languageId,
-  });
+async function generate<T>(
+  apiKey: string,
+  prompt: string,
+  schema: z.ZodType<T>
+): Promise<T> {
+  const { GoogleGenAI } = await import("@google/genai");
+  const ai = new GoogleGenAI({ apiKey });
+  const model =
+    vscode.workspace.getConfiguration("vybeTutor").get<string>("model")?.trim() ||
+    DEFAULT_MODEL;
 
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model,
     contents: prompt,
     config: {
       responseMimeType: "application/json",
+      httpOptions: { timeout: REQUEST_TIMEOUT_MS },
     },
   });
 
-  const rawText = response.text;
-
-  if (!rawText) {
-    throw new Error("Gemini returned an empty response.");
-  }
-
-  let parsedJson: unknown;
-
-  try {
-    parsedJson = JSON.parse(rawText);
-  } catch {
-    throw new Error("Gemini response was not valid JSON.");
-  }
-
-  const validated = TutorResponseSchema.parse(parsedJson);
-
-  return handleGuardrails(validated);
-}
-
-function handleGuardrails(response: TutorResponse): TutorResponse {
-  if (response.guardrail.blocked) {
-    return {
-      ...response,
-      explanation:
-        response.guardrail.reason ??
-        "I can help explain the concept, but I cannot provide a full solution-like answer.",
-      quiz: response.quiz.length > 0 ? response.quiz : mockTutorResponse.quiz,
-    };
-  }
-
-  const solutionLikePhrases = [
-    "here is the complete solution",
-    "copy and paste this",
-    "final answer",
-    "full implementation",
-  ];
-
-  const combined = `${response.title} ${response.explanation}`.toLowerCase();
-
-  const looksSolutionLike = solutionLikePhrases.some((phrase) =>
-    combined.includes(phrase)
-  );
-
-  if (!looksSolutionLike) {
-    return response;
-  }
-
-  return {
-    ...response,
-    explanation:
-      "I can explain the approach and concepts, but I should avoid giving a complete solution-like answer.",
-    guardrail: {
-      blocked: true,
-      reason: "Response appeared too solution-like.",
-    },
-  };
+  return parseAiJson(response.text, schema);
 }

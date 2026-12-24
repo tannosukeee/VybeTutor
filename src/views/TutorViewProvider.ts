@@ -12,6 +12,8 @@ export class TutorViewProvider implements vscode.WebviewViewProvider {
   public static readonly viewType = "vybeTutor.tutorView";
 
   private view?: vscode.WebviewView;
+  /** True once the page has loaded. Messages sent earlier would be lost. */
+  private isReady = false;
   private readonly handlers: MessageHandler[] = [];
   private readonly pendingMessages: HostToWebviewMessage[] = [];
 
@@ -19,6 +21,12 @@ export class TutorViewProvider implements vscode.WebviewViewProvider {
 
   public resolveWebviewView(webviewView: vscode.WebviewView): void {
     this.view = webviewView;
+    this.isReady = false;
+
+    webviewView.onDidDispose(() => {
+      this.view = undefined;
+      this.isReady = false;
+    });
 
     webviewView.webview.options = {
       enableScripts: true,
@@ -36,13 +44,12 @@ export class TutorViewProvider implements vscode.WebviewViewProvider {
       }
 
       if (parsed.data.type === "ready") {
+        this.isReady = true;
         this.flushPendingMessages();
       }
 
       this.handlers.forEach((handler) => handler(parsed.data));
     });
-
-    this.flushPendingMessages();
   }
 
   public postMessage(message: HostToWebviewMessage): void {
@@ -53,7 +60,7 @@ export class TutorViewProvider implements vscode.WebviewViewProvider {
       return;
     }
 
-    if (!this.view) {
+    if (!this.view || !this.isReady) {
       this.pendingMessages.push(parsed.data);
       return;
     }

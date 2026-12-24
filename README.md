@@ -4,14 +4,14 @@
 
 ## What it does
 
-Vybe Tutor is a local-first VS Code extension that turns passive vibe coding into active learning. When students accept AI-generated code, Vybe Tutor explains what the code does, identifies key concepts, quizzes them on comprehension, and links to official documentation — all without leaving the editor. It adapts to the student's skill level in real time and rewards learning through XP, levels, and daily streaks.
+Vybe Tutor is a VS Code extension that turns passive vibe coding into active learning. When students accept AI-generated code, Vybe Tutor explains what the code does, identifies key concepts, quizzes them on comprehension, and links to official documentation — all without leaving the editor. It adapts to the student's skill level in real time and rewards learning through XP, levels, and daily streaks.
 
 The full loop runs entirely in the IDE sidebar:
 
 1. Student selects AI-generated code
 2. Gemini generates a plain-language explanation and a comprehension quiz
 3. Student answers the quiz — the extension grades it locally, no round-trip to AI
-4. Adaptive engine adjusts difficulty based on the answer (correct → harder, wrong → easier + hint)
+4. Adaptive engine adjusts difficulty based on the answer (two correct in a row → harder, wrong → easier + hint), and Gemini writes the next question about the same code at that level
 5. XP, level, and streak update immediately in the header bar
 
 ## The problem we're solving
@@ -40,99 +40,64 @@ Students across all skill levels increasingly rely on AI to write code, creating
 - **Extension host**: VS Code Extension API
 - **UI**: React sidebar webview with Tailwind CSS
 - **Bundling**: esbuild (extension), Vite (webview)
-- **AI**: Google Gemini 2.5 Flash
+- **AI**: Google Gemini, model set by `vybeTutor.model` (default `gemini-3.5-flash-lite`)
 - **Validation**: Zod schemas for all AI outputs, messages, and local state
 - **Adaptive engine**: Deterministic pure functions — no AI in state transitions
-- **Storage**: VS Code SecretStorage (API keys), in-memory state (session progress)
-- **Testing**: Vitest — 49 unit tests covering all difficulty transitions and gamification logic
-- **MCP**: Custom Python Docs server for documentation enrichment
+- **Storage**: VS Code SecretStorage (API key), `globalState` on your machine (XP, level, streak)
+- **Testing**: Vitest, for the learning rules, AI reply handling and sidebar flow
+- **MCP**: Python Docs server, run separately from the extension
 - **IDE**: Kiro
 
 ## Project structure
 
 ```
 src/
-  extension.ts              Extension entry point, command registration, answer submission bridge
+  extension.ts               Entry point: registers commands, providers and the sidebar
   ai/
-    geminiService.ts         Gemini API integration with SecretStorage key management
-    prompts.ts               Structured prompt builder for explanations and quizzes
-    mockTutorResponse.ts     Mock response for offline development and testing
-  commands/
-    explainSelection.ts      "Explain Selection" command handler
-    openTutorView.ts         "Open Tutor View" command handler
-  views/
-    TutorViewProvider.ts     WebviewViewProvider for the sidebar UI
+    prompts.ts               Prompts for explanations and follow-up questions
+    geminiService.ts         Gemini calls and API key storage
+    parse.ts                 Validates replies, shuffles options, explains errors
+  commands/                  Command palette and CodeLens handlers
   services/
-    adaptiveEngine.ts        Deterministic difficulty adjustment — gradeMultipleChoiceAnswer,
-                             updateMasteryState, chooseNextDifficulty, shouldShowHint
-    gamification.ts          XP, levels, and streak tracking — awardQuizXp, calculateLevel,
-                             updateDailyStreak
-    docEnricher.ts           Maps concepts to Python docs and fetches relevant quotes
-  schemas/
-    mastery.ts               Zod schemas and types for concept mastery state
-    gamification.ts          Zod schemas and types for XP, level, and streak state
-  shared/
-    contracts.ts             Zod schemas for TutorResponse, host/webview messages,
-                             and quizFeedback payload
-  mcp/
-    pythonDocsServer.ts      MCP server exposing Python documentation tools
-    pythonDocsTool.ts        Fetches and parses official Python docs by topic
-    tutorMcpServer.ts        MCP server for tutor capabilities
-webview/
-  src/
-    App.tsx                  Main React app — view state machine, message handler
-    components/
-      TutorResponseView.tsx  Explanation, quiz, and answer buttons
-      HeaderBar.tsx          XP progress bar, streak, live/idle badge
-      EmptyState.tsx         Initial state prompt
-    state/
-      gameState.ts           Client-side game state model
-    hooks/
-      useVSCodeApi.ts        VS Code webview API hook
-  vite.config.ts             Vite bundler config for webview
-tests/
-  unit/
-    adaptiveEngine.test.ts   27 tests — difficulty transitions, recovery loop, hint logic
-    gamification.test.ts     22 tests — XP, levels, streaks, idempotency, date guards
-.kiro/
-  specs/                     Spec-driven feature definitions
-  steering/                  18 steering documents for conventions and scope
-  hooks/                     Agent hooks for automated validation
+    tutorSession.ts          Remembers the code being studied between questions
+    adaptiveEngine.ts        Difficulty rules (pure functions)
+    gamification.ts          XP, level and streak rules (pure functions)
+    docEnricher.ts           Links Python concepts to the official docs
+  shared/contracts.ts        Zod schemas for AI replies, messages and saved state
+  mcp/                       Standalone MCP servers
+webview/src/
+  App.tsx                    Sidebar app: empty, loading, error and ready views
+  components/                Explanation, quiz and feedback UI
+  state/gameState.ts         Applies the shared rules to the UI state
+marketing/                   Landing page
+tests/unit/                  Tests for the rules and AI reply handling
 ```
 
 ## Core learning loop
 
 ```
-Select code → Gemini explanation → Concept identification → Doc enrichment
-    → Comprehension quiz → Local grading → Adaptive difficulty → XP/streak → quizFeedback
+Select code → explanation + docs links → question → local grading
+      ↑                                                  ↓
+      └── next question on the same code ← difficulty, XP, streak
 ```
 
-## Answer submission bridge
+Each attempt earns 5 XP, a correct answer adds 10, and recovering from a miss adds 5 more. Gemini writes explanations and questions. Grading, difficulty and XP are plain functions that run on your machine.
 
-When a student clicks a quiz answer:
+## Privacy
 
-1. **Webview** sends `submitQuizAnswer` with `questionId` and `selectedOptionId`
-2. **Extension host** looks up the correct answer from the last `TutorResponse`
-3. **`gradeMultipleChoiceAnswer`** compares selected vs correct (case-insensitive)
-4. **`updateMasteryState`** adjusts difficulty and recovery state
-5. **`awardQuizXp`** adds XP (+5 attempt, +10 correct, +5 recovery bonus)
-6. **`updateDailyStreak`** updates the calendar streak
-7. **Extension host** posts `quizFeedback` back with `isCorrect`, `correctOptionId`, `explanation`, `showHint`, `nextDifficulty`, `totalXp`, `level`, `currentStreak`
-8. **Webview** renders the feedback banner and updates the header bar
-
-All state transitions are deterministic and locally computed — Gemini is only called for explanations and quiz generation, never for grading or difficulty decisions.
+The code you select is sent to Google's Gemini API with your own API key. Nothing is sent until you ask for an explanation. Your key and progress stay on your machine, and there is no Vybe Tutor server.
 
 ## Setup and run
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 22+
 - VS Code 1.85+
 - Google Gemini API key (from [aistudio.google.com](https://aistudio.google.com/apikey))
 
 ### Installation
 ```bash
-git clone https://github.com/tannosukeee/KiroHacks.git
-cd KiroHacks
+git clone https://github.com/tannosukeee/VybeTutor.git
+cd VybeTutor
 npm install
 cd webview && npm install && cd ..
 ```
@@ -145,15 +110,16 @@ npm run build
 # Build the webview
 npm run build:webview
 
-# Run unit tests
-npx vitest --run
+# Check types and run all tests
+npm run typecheck
+npm test
 
 # Or open in VS Code and press F5 to launch the Extension Development Host
 ```
 
 ### Setting your API key
 1. Open the command palette (`Cmd+Shift+P`)
-2. Run `Vybe Tutor: Set API Key`
+2. Run `Vybe Tutor: Set Gemini API Key`
 3. Enter your Gemini API key
 
 ### Usage
@@ -192,7 +158,7 @@ We use 4 hooks in `.kiro/hooks/` to automate quality and consistency:
 ### MCP integrations
 
 - **Python Docs MCP Server** (`src/mcp/pythonDocsServer.ts`) — Custom MCP server that exposes a `getPythonDocs` tool. Given a topic (loops, functions, classes, etc.), it fetches the relevant section from docs.python.org, strips HTML, and returns structured sections with quotes.
-- **Doc Enricher Service** (`src/services/docEnricher.ts`) — After Gemini identifies key concepts, the enricher maps them to doc topics, fetches official quotes in parallel, and attaches them to the tutor response. This means every explanation includes authoritative documentation inline — not as a separate lookup.
+- **Doc links** (`src/services/docEnricher.ts`) — Maps the concepts Gemini identifies in Python code to pages in the official tutorial.
 - **Tutor MCP Server** (`src/mcp/tutorMcpServer.ts`) — Exposes tutor capabilities as MCP tools for integration with other IDE agents.
 
 ### Vibe coding moments
