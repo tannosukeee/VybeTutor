@@ -22,3 +22,8 @@ package-lock.json
 **/.gitignore
 **/*.tsbuildinfo
 vitest.config.*
+
+.*/**
+*.md
+!README.md
+!CHANGELOG.md
