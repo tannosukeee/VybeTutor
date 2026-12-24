@@ -18,7 +18,7 @@ export default function FinalCTA() {
                 Your editor is open. Why not learn while you&apos;re there?
               </h2>
               <p className="text-cream-200/70 text-lg mb-10 max-w-xl mx-auto">
-                Install Vybe Tutor, drop in your syllabus, and watch the next bug
+                Install Vybe Tutor, select some code, and watch the next bug
                 become the next &quot;oh, <em>that&apos;s</em> what&apos;s happening&quot; moment.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

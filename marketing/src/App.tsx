@@ -5,7 +5,6 @@ import HowItWorks from './components/HowItWorks';
 import InsideVSCode from './components/InsideVSCode';
 import Features from './components/Features';
 import AudienceSplit from './components/AudienceSplit';
-import Testimonials from './components/Testimonials';
 import FAQ from './components/FAQ';
 import FinalCTA from './components/FinalCTA';
 import Footer from './components/Footer';
@@ -21,7 +20,6 @@ export default function App() {
         <InsideVSCode />
         <Features />
         <AudienceSplit />
-        <Testimonials />
         <FAQ />
         <FinalCTA />
       </main>

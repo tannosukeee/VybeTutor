@@ -60,11 +60,7 @@ export default function IDEMockup({ variant = 'hero' }: IDEMockupProps) {
           <span className="text-gray-500">⊘ 0 ⚠ 2</span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1 text-gold-400">
-            <span>🔥</span> Vybe · LV 1
-          </span>
-          <span className="text-green-400">20 XP</span>
-          <span className="text-gray-500">Ln 22, Col 1</span>
+          <span className="text-gray-500">Ln 18, Col 1</span>
           <span className="text-gray-500">TypeScript</span>
         </div>
       </div>
@@ -99,22 +95,22 @@ function VybeSidebar({ isHero }: { isHero: boolean }) {
       {/* Line reference */}
       <div className="px-3 py-2 border-b border-white/5">
         <span className="text-gray-500 font-mono text-[9px] tracking-wider">
-          LINE 22 · AUTH.TS · <span className="text-gold-400">ASYNC/AWAIT</span>
+          LINE 18 · AUTH.TS · <span className="text-gold-400">SECRET VALIDATION</span>
         </span>
       </div>
 
       {/* Explanation */}
       <div className="px-3 py-3 flex-1 overflow-hidden">
         <p className="text-gray-300 text-[11px] leading-relaxed mb-3">
-          The async/await pattern lets you write asynchronous code that reads like synchronous code. An async function always returns a Promise, and await pauses execution until that Promise resolves.
+          hasWeakSecret returns true when a secret is unsafe to use: it is missing, shorter than 32 characters, or contains the word "default". It lowercases the value first, so "DEFAULT" is caught too.
         </p>
 
         {/* Concept chips */}
         <div className="flex flex-wrap gap-1.5 mb-4">
           {[
-            { label: 'function', color: 'border-gray-600 bg-white/5 text-gray-300' },
-            { label: 'variable', color: 'border-gold-500/40 bg-gold-500/10 text-gold-400' },
-            { label: 'logic', color: 'border-green-500/30 bg-green-500/10 text-green-400' },
+            { label: 'logical OR', color: 'border-gray-600 bg-white/5 text-gray-300' },
+            { label: 'falsy values', color: 'border-gold-500/40 bg-gold-500/10 text-gold-400' },
+            { label: 'toLowerCase', color: 'border-green-500/30 bg-green-500/10 text-green-400' },
           ].map((chip) => (
             <span key={chip.label} className={`px-2 py-0.5 rounded border font-mono text-[9px] ${chip.color}`}>
               {chip.label}
@@ -125,27 +121,27 @@ function VybeSidebar({ isHero }: { isHero: boolean }) {
         {/* Quick check */}
         <div className="border-t border-white/5 pt-3">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-gold-400 font-mono text-[9px] font-bold tracking-wider">QUICK CHECK · +10 XP</span>
+            <span className="text-gold-400 font-mono text-[9px] font-bold tracking-wider">QUICK CHECK</span>
             <span className="text-gray-600 font-mono text-[8px]">DIFFICULTY: EASY → MEDIUM</span>
           </div>
           <p className="text-gray-200 text-[11px] mb-3">
-            What keyword marks a function as asynchronous?
+            What does hasWeakSecret return for an empty string?
           </p>
 
           {/* Answer choices */}
           <div className="space-y-1.5">
-            <AnswerChoice letter="A" text="await" />
-            <AnswerChoice letter="B" text="async" correct />
-            <AnswerChoice letter="C" text="promise" />
-            <AnswerChoice letter="D" text="defer" />
+            <AnswerChoice letter="A" text="false" />
+            <AnswerChoice letter="B" text="true" correct />
+            <AnswerChoice letter="C" text="It throws an error" />
+            <AnswerChoice letter="D" text="undefined" />
           </div>
 
           {/* Correct feedback */}
           {!isHero ? (
             <div className="mt-3 bg-green-500/10 border border-green-500/20 rounded-lg p-3">
-              <p className="text-green-400 text-[10px] font-mono font-bold mb-1">✓ Correct! +10 XP</p>
+              <p className="text-green-400 text-[10px] font-mono font-bold mb-1">✓ Correct! +15 XP</p>
               <p className="text-gray-400 text-[10px] leading-relaxed">
-                The async keyword before a function declaration marks it as asynchronous, meaning it will always return a Promise.
+                An empty string is falsy, so !value is true and the function returns true without checking the rest.
               </p>
               <button className="w-full mt-2.5 bg-white/5 hover:bg-white/10 text-gray-300 font-mono text-[10px] py-2 rounded transition-colors">
                 Next Challenge
@@ -161,11 +157,11 @@ function VybeSidebar({ isHero }: { isHero: boolean }) {
               <p className="text-gray-500 font-mono text-[8px] mb-1">MEDIUM → EASY</p>
               <p className="text-gold-400 text-[10px] mb-1">
                 <span className="text-gold-500">Hint:</span>{' '}
-                <span className="text-gray-400">Think about what happens when you change code you don't fully understand.</span>
+                <span className="text-gray-400">What does ! do to an empty string?</span>
               </p>
               <p className="text-gray-500 text-[10px] mb-2">▾ Review Explanation</p>
               <p className="text-gray-400 text-[10px] leading-relaxed mb-2.5">
-                Understanding structure helps you predict how changes will affect behavior, making it easier to find and prevent bugs.
+                An empty string is falsy, so !value is true and the function returns true without checking the rest.
               </p>
               <button className="w-full bg-green-900/30 hover:bg-green-900/40 border border-green-800/30 text-gray-200 font-mono text-[10px] py-2.5 rounded transition-colors font-semibold">
                 Try Easier Question
@@ -222,22 +218,36 @@ function CodeEditor({ isHero }: { isHero: boolean }) {
     { num: 21, tokens: [{ t: '};', c: '' }] },
   ];
 
-  if (isHero) {
-    return (
-      <div className="px-2 py-3 font-mono text-[10px] leading-[1.7]">
-        {lines.slice(0, 8).map((line) => (
-          <CodeLine key={line.num} {...line} highlight={line.num === 18} />
-        ))}
-      </div>
-    );
-  }
+  const shown = isHero ? lines.slice(0, 9) : lines;
 
   return (
     <div className="px-2 py-3 font-mono text-[10px] leading-[1.7]">
-      {lines.map((line) => (
-        <CodeLine key={line.num} {...line} highlight={line.num === 18} />
+      {shown.map((line) => (
+        <div key={line.num}>
+          {!isHero && line.num === 18 && <ExplainPrompt />}
+          <CodeLine {...line} highlight={line.num >= 18 && line.num <= 21} />
+          {line.num === 19 && <ExplainHover />}
+        </div>
       ))}
     </div>
+  );
+}
+
+/* The "Explain this code" link VS Code shows when the mouse rests on the selection. */
+function ExplainHover() {
+  return (
+    <div className="relative h-0">
+      <div className="absolute left-24 top-0.5 z-10 bg-[#252536] border border-white/10 rounded shadow-lg px-2.5 py-1.5 whitespace-nowrap">
+        <span className="text-blue-300 underline">Explain this code</span>
+      </div>
+    </div>
+  );
+}
+
+/* The prompt shown above a large pasted or AI-accepted block. */
+function ExplainPrompt() {
+  return (
+    <div className="pl-8 text-[9px] text-gray-500">✨ Explain this — Vybe Tutor</div>
   );
 }
 

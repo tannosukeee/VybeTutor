@@ -3,30 +3,26 @@ import AnimateIn from './AnimateIn';
 const steps = [
   {
     number: '01',
-    title: 'You write code (or AI does)',
-    description: 'Vybe watches your active editor. When you write, paste, or accept AI-generated code, it detects the change automatically.',
-    time: '0 sec',
+    title: 'You select code (or AI writes it)',
+    description: 'Select code and choose Explain from the hover link or the Command Palette. Paste a large block or accept a big AI suggestion, and an "Explain this" prompt appears above it.',
     icon: '✍️',
   },
   {
     number: '02',
-    title: 'Vybe explains what happened',
-    description: 'A concise, line-by-line explanation appears in the sidebar — highlighting the concepts that matter most at your level.',
-    time: '~2 sec',
+    title: 'Vybe explains what it does',
+    description: 'The code you selected is sent to Google\'s Gemini API, and a short, plain-language explanation appears in the sidebar with its key concepts.',
     icon: '💡',
   },
   {
     number: '03',
-    title: 'Quick check pops up',
-    description: 'A short comprehension question tests whether you understood the key concept. No trick questions — just honest checks.',
-    time: '~5 sec',
+    title: 'A quick check follows',
+    description: 'A multiple-choice question about that code tests whether you understood the key concept. No trick questions — just honest checks.',
     icon: '✅',
   },
   {
     number: '04',
     title: 'You earn XP & level up',
-    description: 'Correct answers earn XP. Streaks build momentum. The difficulty adapts so you\'re always in the learning zone.',
-    time: '~8 sec',
+    description: 'Every answer earns XP, and correct ones earn more. Streaks build momentum. The difficulty adapts so you\'re always in the learning zone.',
     icon: '🏆',
   },
 ];
@@ -53,7 +49,6 @@ export default function HowItWorks() {
               <div className="bg-white rounded-2xl p-6 shadow-card hover:shadow-card-hover transition-shadow h-full relative overflow-hidden group">
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-4xl">{step.icon}</span>
-                  <span className="bg-gold-100 text-gold-500 font-mono text-xs font-bold px-2.5 py-1 rounded-full">{step.time}</span>
                 </div>
                 <div className="text-green-900/20 font-display text-6xl font-bold absolute -top-2 -right-1 group-hover:text-green-900/10 transition-colors">{step.number}</div>
                 <h3 className="font-display text-xl text-green-900 font-bold mb-2 relative z-10">{step.title}</h3>
