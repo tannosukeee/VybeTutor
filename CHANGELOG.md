@@ -2,7 +2,7 @@
 
 All notable changes to the "Vybe Tutor" extension will be documented in this file.
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-24
 
 ### Fixed
 - Follow-up questions are now about the code you selected. Before, they came from a small fixed list on unrelated topics.
