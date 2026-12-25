@@ -2,7 +2,7 @@
 
 All notable changes to the "Vybe Tutor" extension will be documented in this file.
 
-## [0.3.1] - Unreleased
+## [0.3.1] - 2026-12-25
 
 ### Fixed
 - Quiz questions are less likely to have a wrong or missing correct answer. Gemini now works through the code before it writes the options.
