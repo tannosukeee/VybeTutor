@@ -2,6 +2,17 @@
 
 All notable changes to the "Vybe Tutor" extension will be documented in this file.
 
+## [0.3.1] - Unreleased
+
+### Fixed
+- Quiz questions are less likely to have a wrong or missing correct answer. Gemini now works through the code before it writes the options.
+- Vybe Tutor tries again by itself when Gemini is briefly overloaded.
+- Difficulty no longer jumps after every correct answer. Each step up takes two correct answers.
+- Colors in the feedback panel, such as the red border after a wrong answer, show correctly.
+
+### Changed
+- The API key prompt and README explain how Google may use code sent with an unpaid key, and that Gemini API users must be 18 or older.
+
 ## [0.3.0] - 2026-12-24
 
 ### Fixed

@@ -74,3 +74,9 @@ describe('streak', () => {
     expect(activeStreak(s, day(4))).toBe(0);
   });
 });
+
+it('raises difficulty once per two correct answers', () => {
+  let s = createInitialGameState('x');
+  const levels = [1, 2, 3, 4, 5].map(() => (s = processAnswer(s, true)).difficulty);
+  expect(levels).toEqual([3, 4, 4, 5, 5]);
+});
