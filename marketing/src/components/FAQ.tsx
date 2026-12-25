@@ -20,7 +20,7 @@ const faqs = [
   },
   {
     q: 'Does my code get sent anywhere?',
-    a: 'Only the code you select, and only when you ask for an explanation. It is sent to Google\u2019s Gemini API using your own API key. Your other files are not sent, and your progress is stored locally.',
+    a: 'Only the code you select, and only when you ask for an explanation. It is sent to Google\u2019s Gemini API using your own API key. Your other files are not sent, and your progress is stored locally. On Gemini\u2019s unpaid tier, Google may use what you send to improve its products, and human reviewers may read it, so do not select passwords or private code.',
   },
   {
     q: 'What happens to my streak if I skip a day?',
@@ -32,7 +32,7 @@ const faqs = [
   },
   {
     q: 'Is it free?',
-    a: 'Yes, the extension is free. You bring your own Gemini API key from Google, and Vybe asks for it the first time you explain code. Any limits or costs on that key are set by Google.',
+    a: 'Yes, the extension is free. You bring your own Gemini API key from Google, and Vybe asks for it the first time you explain code. Any limits or costs on that key are set by Google, which requires Gemini API users to be 18 or older.',
   },
 ];
 

@@ -87,6 +87,8 @@ Each attempt earns 5 XP, a correct answer adds 10, and recovering from a miss ad
 
 The code you select is sent to Google's Gemini API with your own API key. Nothing is sent until you ask for an explanation. Your key and progress stay on your machine, and there is no Vybe Tutor server.
 
+On Gemini's unpaid tier, Google may use what you send to improve its products, and human reviewers may read it. Paid use, and use in the EEA, the UK and Switzerland, is treated differently. Do not select passwords, keys or private code. Google requires Gemini API users to be 18 or older. See the [Gemini API terms](https://ai.google.dev/gemini-api/terms).
+
 ## Setup and run
 
 ### Prerequisites

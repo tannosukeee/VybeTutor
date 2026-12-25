@@ -157,7 +157,8 @@ export function updateMasteryState({
     mastery: newMastery,
     currentDifficulty: nextDifficulty,
     lastDifficulty: d,
-    recentCorrect,
+    // Start counting again after a raise, so every step up takes two answers.
+    recentCorrect: nextDifficulty > d ? [] : recentCorrect,
     recoveryState: "stable",
     needsReview: false,
     updatedAt: now,

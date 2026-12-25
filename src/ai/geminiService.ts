@@ -8,6 +8,7 @@ import {
 } from "../shared/contracts";
 import { parseAiJson } from "./parse";
 import { buildNextQuestionPrompt, buildTutorPrompt } from "./prompts";
+import { withRetry } from "./retry";
 
 const GEMINI_API_KEY_SECRET = "vybeTutor.apiKey";
 export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
@@ -51,14 +52,16 @@ async function generate<T>(
     vscode.workspace.getConfiguration("vybeTutor").get<string>("model")?.trim() ||
     DEFAULT_MODEL;
 
-  const response = await ai.models.generateContent({
-    model,
-    contents: prompt,
-    config: {
-      responseMimeType: "application/json",
-      httpOptions: { timeout: REQUEST_TIMEOUT_MS },
-    },
-  });
+  const response = await withRetry(() =>
+    ai.models.generateContent({
+      model,
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        httpOptions: { timeout: REQUEST_TIMEOUT_MS },
+      },
+    })
+  );
 
   return parseAiJson(response.text, schema);
 }

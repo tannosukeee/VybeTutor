@@ -33,7 +33,7 @@ export async function ensureApiKey(
   }
 
   const choice = await vscode.window.showInformationMessage(
-    'Vybe Tutor needs a Gemini API key. The code you select is sent to Google to be explained.',
+    'Vybe Tutor needs a Gemini API key. The code you select is sent to Google, which may review and use it if your key is on the unpaid tier. You must be 18 or older.',
     'Enter Key',
     'Get a Key'
   );

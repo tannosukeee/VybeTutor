@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { describeAiError, parseAiJson, toQuizView } from "../../src/ai/parse";
-import { buildNextQuestionPrompt } from "../../src/ai/prompts";
+import { buildNextQuestionPrompt, buildTutorPrompt } from "../../src/ai/prompts";
+import { withRetry } from "../../src/ai/retry";
 import { getDocLinks } from "../../src/services/docEnricher";
 import { GameStateSchema, QuizQuestionSchema } from "../../src/shared/contracts";
 
@@ -70,4 +71,46 @@ it("reads progress saved by 0.2.0", () => {
     isRecovering: false, lastMissedDifficulty: null, concept: "loops",
   };
   expect(GameStateSchema.parse(old)).toMatchObject({ totalXp: 40, recentCorrect: [], lastQuizDate: null });
+});
+
+it("both prompts ask for the working before the options", () => {
+  const params = { code: "x = 1", languageId: "python", difficulty: 3 };
+  for (const prompt of [
+    buildTutorPrompt(params),
+    buildNextQuestionPrompt({ ...params, previousQuestions: ["Old?"] }),
+  ]) {
+    expect(prompt.indexOf('"steps": "string"')).toBeGreaterThan(-1);
+    expect(prompt.indexOf('"steps": "string"')).toBeLessThan(prompt.indexOf('"options": ['));
+  }
+});
+
+describe("withRetry", () => {
+  const failing = (statuses: number[]) => {
+    let calls = 0;
+    const request = async () => {
+      const status = statuses[calls];
+      calls += 1;
+      if (status) throw Object.assign(new Error("failed"), { status });
+      return "ok";
+    };
+    return { request, calls: () => calls };
+  };
+
+  it("recovers from a short overload", async () => {
+    const f = failing([503, 429]);
+    await expect(withRetry(f.request, [0, 0])).resolves.toBe("ok");
+    expect(f.calls()).toBe(3);
+  });
+
+  it("gives up after the last try", async () => {
+    const f = failing([503, 503, 503, 503]);
+    await expect(withRetry(f.request, [0, 0])).rejects.toMatchObject({ status: 503 });
+    expect(f.calls()).toBe(3);
+  });
+
+  it("does not retry a rejected key", async () => {
+    const f = failing([401]);
+    await expect(withRetry(f.request, [0, 0])).rejects.toMatchObject({ status: 401 });
+    expect(f.calls()).toBe(1);
+  });
 });
