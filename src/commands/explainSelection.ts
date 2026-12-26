@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { TutorSession } from '../services/tutorSession';
-import { ensureApiKey } from './setApiKey';
+import { chooseTutor } from './chooseTutor';
 
 const MAX_SELECTION_CHARS = 12_000;
 
@@ -28,13 +28,13 @@ export function registerExplainSelectionCommand(
     const fileName = editor.document.fileName.split(/[\\/]/).pop() || 'unknown';
     const lineReference = `Line ${editor.selection.start.line + 1} · ${fileName}`;
 
-    const apiKey = await ensureApiKey(context);
-    if (!apiKey) {
+    const tutor = await chooseTutor(context, { canAsk: true });
+    if (!tutor) {
       return;
     }
 
     await vscode.commands.executeCommand('vybeTutor.tutorView.focus');
-    await session.explain({ apiKey, code, languageId, lineReference });
+    await session.explain({ tutor, code, languageId, lineReference });
   });
   context.subscriptions.push(disposable);
 }

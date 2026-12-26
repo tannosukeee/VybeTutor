@@ -2,6 +2,13 @@
 
 All notable changes to the "Vybe Tutor" extension will be documented in this file.
 
+## [0.4.0] - Unreleased
+
+### Added
+- Use a model on your own computer instead of Gemini. Set `vybeTutor.provider` to `ollama`. No API key is needed, and your code stays on your computer.
+- With a local model, Vybe Tutor runs your Python code to get the right answer when it can. The code runs in a separate, limited copy of Python with no access to your files or the internet.
+- Each question says whether its answer was checked by running the code or written by the AI.
+
 ## [0.3.1] - 2026-12-25
 
 ### Fixed

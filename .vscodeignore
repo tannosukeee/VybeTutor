@@ -27,3 +27,4 @@ vitest.config.*
 *.md
 !README.md
 !CHANGELOG.md
+scripts/**

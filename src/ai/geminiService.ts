@@ -1,14 +1,10 @@
 import * as vscode from "vscode";
 import { z } from "zod";
-import {
-  QuizQuestion,
-  QuizQuestionSchema,
-  TutorResponse,
-  TutorResponseSchema,
-} from "../shared/contracts";
-import { parseAiJson } from "./parse";
+import { QuizQuestionSchema, TutorResponseSchema } from "../shared/contracts";
+import { parseAiJson, toQuizView } from "./parse";
 import { buildNextQuestionPrompt, buildTutorPrompt } from "./prompts";
 import { withRetry } from "./retry";
+import type { Tutor } from "./tutor";
 
 const GEMINI_API_KEY_SECRET = "vybeTutor.apiKey";
 export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
@@ -27,18 +23,18 @@ export async function getGeminiApiKey(
   return context.secrets.get(GEMINI_API_KEY_SECRET);
 }
 
-export function explainCode(
-  apiKey: string,
-  params: Parameters<typeof buildTutorPrompt>[0]
-): Promise<TutorResponse> {
-  return generate(apiKey, buildTutorPrompt(params), TutorResponseSchema);
-}
-
-export function generateNextQuestion(
-  apiKey: string,
-  params: Parameters<typeof buildNextQuestionPrompt>[0]
-): Promise<QuizQuestion> {
-  return generate(apiKey, buildNextQuestionPrompt(params), QuizQuestionSchema);
+export function createGeminiTutor(apiKey: string): Tutor {
+  return {
+    async explain(request) {
+      const lesson = await generate(apiKey, buildTutorPrompt(request), TutorResponseSchema);
+      return { ...lesson, quiz: toQuizView(lesson.quiz) };
+    },
+    async nextQuestion(request) {
+      return toQuizView(
+        await generate(apiKey, buildNextQuestionPrompt(request), QuizQuestionSchema)
+      );
+    },
+  };
 }
 
 async function generate<T>(
