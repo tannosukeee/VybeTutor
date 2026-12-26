@@ -2,7 +2,7 @@
 
 All notable changes to the "Vybe Tutor" extension will be documented in this file.
 
-## [0.4.0] - Unreleased
+## [0.4.0] - 2026-12-26
 
 ### Added
 - Use a model on your own computer instead of Gemini. Set `vybeTutor.provider` to `ollama`. No API key is needed, and your code stays on your computer.
