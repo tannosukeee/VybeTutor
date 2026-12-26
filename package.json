@@ -1,8 +1,8 @@
 {
   "name": "vybe-tutor",
   "displayName": "Vybe Tutor",
-  "version": "0.3.1",
-  "description": "Explains the code you select, then quizzes you on it at your level. Uses your own Gemini API key.",
+  "version": "0.4.0",
+  "description": "Explains the code you select, then quizzes you on it at your level. Uses your own Gemini API key or a local model.",
   "publisher": "vybe-team",
   "icon": "resources/icon.png",
   "main": "./dist/extension.js",
@@ -51,10 +51,28 @@
     "configuration": {
       "title": "Vybe Tutor",
       "properties": {
+        "vybeTutor.provider": {
+          "type": "string",
+          "enum": [
+            "gemini",
+            "ollama"
+          ],
+          "enumDescriptions": [
+            "Google Gemini. Needs your own API key and sends the selected code to Google.",
+            "A model in the Ollama app on this computer. Needs no API key."
+          ],
+          "default": "gemini",
+          "description": "Which AI writes explanations and quiz questions."
+        },
         "vybeTutor.model": {
           "type": "string",
           "default": "gemini-3.5-flash-lite",
-          "description": "Gemini model used for explanations and quiz questions."
+          "description": "Gemini model used when the provider is gemini."
+        },
+        "vybeTutor.localModel": {
+          "type": "string",
+          "default": "qwen3.5:4b",
+          "description": "Ollama model used when the provider is ollama. Models with \"cloud\" in the name run on Ollama's servers, not on your computer."
         },
         "vybeTutor.autoDetect.enabled": {
           "type": "boolean",
@@ -72,7 +90,7 @@
   },
   "scripts": {
     "compile": "tsc -p tsconfig.json",
-    "build": "npx esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
+    "build": "node scripts/build.mjs",
     "build:webview": "cd webview && npx vite build",
     "watch": "tsc -watch -p tsconfig.json",
     "test": "vitest run && npm --prefix webview test",
@@ -105,6 +123,7 @@
     "autoprefixer": "^10.4.17",
     "esbuild": "^0.28.2",
     "postcss": "^8.4.33",
+    "pyodide": "314.0.8",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "tailwindcss": "^3.4.1",

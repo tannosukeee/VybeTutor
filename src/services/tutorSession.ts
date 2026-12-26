@@ -1,10 +1,7 @@
 import * as vscode from "vscode";
-import {
-  explainCode,
-  generateNextQuestion,
-  getGeminiApiKey,
-} from "../ai/geminiService";
-import { describeAiError, toQuizView } from "../ai/parse";
+import { describeAiError } from "../ai/parse";
+import type { Tutor } from "../ai/tutor";
+import { chooseTutor } from "../commands/chooseTutor";
 import { getStoredGameState } from "./gameStateStore";
 import { getDocLinks } from "./docEnricher";
 import type { TutorViewProvider } from "../views/TutorViewProvider";
@@ -29,23 +26,20 @@ export class TutorSession {
   ) {}
 
   async explain(params: {
-    apiKey: string;
+    tutor: Tutor;
     code: string;
     languageId: string;
     lineReference: string;
   }): Promise<void> {
-    const { apiKey, code, languageId, lineReference } = params;
+    const { tutor, code, languageId, lineReference } = params;
     this.latestId += 1;
     const id = String(this.latestId);
     this.view.postMessage({ type: "loading" });
 
     try {
-      const response = await explainCode(apiKey, {
-        code,
-        languageId,
-        difficulty:
-          getStoredGameState(this.context)?.difficulty ?? DEFAULT_DIFFICULTY,
-      });
+      const difficulty =
+        getStoredGameState(this.context)?.difficulty ?? DEFAULT_DIFFICULTY;
+      const lesson = await tutor.explain({ code, languageId, difficulty });
 
       if (id !== String(this.latestId)) {
         return; // The learner already asked about something else.
@@ -55,23 +49,26 @@ export class TutorSession {
         id,
         code,
         languageId,
-        askedQuestions: [response.quiz.question],
+        askedQuestions: lesson.quiz ? [lesson.quiz.question] : [],
       };
       this.view.postMessage({
         type: "explanation",
         payload: {
           id,
-          concept: response.title,
+          concept: lesson.title,
           lineReference,
-          explanation: response.explanation,
-          keyConcepts: response.keyConcepts,
+          explanation: lesson.explanation,
+          keyConcepts: lesson.keyConcepts,
           docLinks: getDocLinks(
-            [response.title, ...response.keyConcepts],
+            [lesson.title, ...lesson.keyConcepts],
             languageId
           ),
-          quiz: toQuizView(response.quiz),
+          quiz: lesson.quiz ?? null,
         },
       });
+      if (!lesson.quiz) {
+        await this.nextQuestion(id, difficulty);
+      }
     } catch (error) {
       if (id === String(this.latestId)) {
         this.view.postMessage({
@@ -95,14 +92,14 @@ export class TutorSession {
       return;
     }
 
-    const apiKey = await getGeminiApiKey(this.context);
-    if (!apiKey) {
+    const tutor = await chooseTutor(this.context, { canAsk: false });
+    if (!tutor) {
       fail('Run "Vybe Tutor: Set Gemini API Key" first.');
       return;
     }
 
     try {
-      const quiz = await generateNextQuestion(apiKey, {
+      const quiz = await tutor.nextQuestion({
         code: active.code,
         languageId: active.languageId,
         difficulty,
@@ -111,7 +108,7 @@ export class TutorSession {
       active.askedQuestions.push(quiz.question);
       this.view.postMessage({
         type: "nextQuestion",
-        payload: { explanationId, quiz: toQuizView(quiz) },
+        payload: { explanationId, quiz },
       });
     } catch (error) {
       fail(describeAiError(error));

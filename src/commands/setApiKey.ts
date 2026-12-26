@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { getGeminiApiKey, storeGeminiApiKey } from '../ai/geminiService';
+import { storeGeminiApiKey } from '../ai/geminiService';
 
 const GET_KEY_URL = 'https://aistudio.google.com/apikey';
 
@@ -23,27 +23,30 @@ async function promptForApiKey(
   return apiKey;
 }
 
-/** Returns the saved key, or walks a first-time user through adding one. */
-export async function ensureApiKey(
+/** Walks a first-time user through adding a key or choosing a local model. */
+export async function askForSetup(
   context: vscode.ExtensionContext
-): Promise<string | undefined> {
-  const existing = await getGeminiApiKey(context);
-  if (existing) {
-    return existing;
-  }
-
+): Promise<{ apiKey: string } | 'local' | undefined> {
   const choice = await vscode.window.showInformationMessage(
-    'Vybe Tutor needs a Gemini API key. The code you select is sent to Google, which may review and use it if your key is on the unpaid tier. You must be 18 or older.',
+    'Vybe Tutor needs a Gemini API key, or a local model in Ollama. With Gemini, the code you select is sent to Google, which may review and use it if your key is on the unpaid tier, and you must be 18 or older.',
     'Enter Key',
-    'Get a Key'
+    'Get a Key',
+    'Use Local Model'
   );
   if (!choice) {
     return undefined;
   }
+  if (choice === 'Use Local Model') {
+    await vscode.workspace
+      .getConfiguration('vybeTutor')
+      .update('provider', 'ollama', vscode.ConfigurationTarget.Global);
+    return 'local';
+  }
   if (choice === 'Get a Key') {
     await vscode.env.openExternal(vscode.Uri.parse(GET_KEY_URL));
   }
-  return promptForApiKey(context);
+  const apiKey = await promptForApiKey(context);
+  return apiKey ? { apiKey } : undefined;
 }
 
 export function registerSetApiKeyCommand(context: vscode.ExtensionContext): void {

@@ -14,7 +14,7 @@ const send = (data: unknown) =>
   act(() => void window.dispatchEvent(new MessageEvent('message', { data })));
 
 const quiz = (question: string) => ({
-  question, choices: ['right', 'wrong'], correctAnswerIndex: 0, hint: 'h', explanation: 'e',
+  question, choices: ['right', 'wrong'], correctAnswerIndex: 0, hint: 'h', explanation: 'e', verified: false,
 });
 
 const explanation = {
@@ -60,6 +60,21 @@ describe('learning loop', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('limit');
     expect(screen.getByRole('button', { name: 'Next Challenge' })).toBeEnabled();
   });
+});
+
+it('shows the explanation first, then a question checked by Python', () => {
+  render(<App />);
+  send({ type: 'explanation', payload: { ...explanation, quiz: null } });
+  expect(screen.getByText('Sums a list.')).toBeInTheDocument();
+  expect(screen.getByRole('status')).toHaveTextContent('Writing a question');
+
+  send({ type: 'nextQuestionError', payload: { explanationId: '1', message: 'Open Ollama' } });
+  expect(screen.getByRole('alert')).toHaveTextContent('Open Ollama');
+  fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+  expect(screen.getByRole('status')).toBeInTheDocument();
+
+  send({ type: 'nextQuestion', payload: { explanationId: '1', quiz: { ...quiz('Q1?'), verified: true } } });
+  expect(screen.getByText('Answer checked by running the code.')).toBeInTheDocument();
 });
 
 describe('streak', () => {

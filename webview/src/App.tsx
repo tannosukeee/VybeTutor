@@ -17,7 +17,7 @@ type View =
   | {
       status: 'ready';
       explanation: Explanation;
-      quiz: QuizView;
+      quiz: QuizView | null;
       isLoadingNext: boolean;
       nextError?: string;
     };
@@ -43,7 +43,7 @@ export function App() {
             status: 'ready',
             explanation: message.payload,
             quiz: message.payload.quiz,
-            isLoadingNext: false,
+            isLoadingNext: message.payload.quiz === null,
           });
           setGameState((prev) => ({ ...prev, concept: message.payload.concept }));
           break;

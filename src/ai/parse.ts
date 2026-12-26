@@ -51,6 +51,7 @@ export function toQuizView(
     correctAnswerIndex: options.findIndex((o) => o.id === quiz.correctOptionId),
     hint: quiz.hint,
     explanation: quiz.explanation,
+    verified: false,
   };
 }
 

@@ -6,7 +6,7 @@ const DIFFICULTY_GUIDE: Record<number, string> = {
   5: "challenge: reason about a trade-off, a bug, or complexity",
 };
 
-const TUTOR_RULES = `
+export const TUTOR_RULES = `
 You are a coding tutor inside a VS Code extension. The learner already has this
 code and wants to understand it.
 
@@ -44,11 +44,11 @@ const QUIZ_SHAPE = `{
   "explanation": "string"
 }`;
 
-function codeSection(code: string, languageId: string): string {
+export function codeSection(code: string, languageId: string): string {
   return `Language: ${languageId}\n\n<code>\n${code}\n</code>`;
 }
 
-function difficultySection(difficulty: number): string {
+export function difficultySection(difficulty: number): string {
   return `Quiz difficulty: ${difficulty}/5 (${DIFFICULTY_GUIDE[difficulty] ?? DIFFICULTY_GUIDE[3]})`;
 }
 

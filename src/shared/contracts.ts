@@ -46,6 +46,8 @@ export const QuizViewSchema = z.object({
   correctAnswerIndex: z.number().int().min(0),
   hint: z.string(),
   explanation: z.string(),
+  /** True when the answer is what Python really printed. */
+  verified: z.boolean(),
 });
 
 export type QuizView = z.infer<typeof QuizViewSchema>;
@@ -65,7 +67,8 @@ export const ExplanationSchema = z.object({
   explanation: z.string(),
   keyConcepts: z.array(z.string()),
   docLinks: z.array(DocLinkSchema),
-  quiz: QuizViewSchema,
+  /** Null while the first question is still being written. */
+  quiz: QuizViewSchema.nullable(),
 });
 
 export type Explanation = z.infer<typeof ExplanationSchema>;

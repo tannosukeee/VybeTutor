@@ -40,7 +40,8 @@ Students across all skill levels increasingly rely on AI to write code, creating
 - **Extension host**: VS Code Extension API
 - **UI**: React sidebar webview with Tailwind CSS
 - **Bundling**: esbuild (extension), Vite (webview)
-- **AI**: Google Gemini, model set by `vybeTutor.model` (default `gemini-3.5-flash-lite`)
+- **AI**: Google Gemini (default `gemini-3.5-flash-lite`), or a local model in Ollama
+- **Checked answers**: [Pyodide](https://github.com/pyodide/pyodide) (MPL-2.0) runs Python code for local-model quizzes
 - **Validation**: Zod schemas for all AI outputs, messages, and local state
 - **Adaptive engine**: Deterministic pure functions — no AI in state transitions
 - **Storage**: VS Code SecretStorage (API key), `globalState` on your machine (XP, level, streak)
@@ -56,7 +57,10 @@ src/
   ai/
     prompts.ts               Prompts for explanations and follow-up questions
     geminiService.ts         Gemini calls and API key storage
+    ollamaService.ts         Calls to a local model in Ollama
+    localTutor.ts            Quizzes for local models, with answers checked by Python
     parse.ts                 Validates replies, shuffles options, explains errors
+  python/                    Runs Python code safely in a separate worker
   commands/                  Command palette and CodeLens handlers
   services/
     tutorSession.ts          Remembers the code being studied between questions
@@ -85,7 +89,7 @@ Each attempt earns 5 XP, a correct answer adds 10, and recovering from a miss ad
 
 ## Privacy
 
-The code you select is sent to Google's Gemini API with your own API key. Nothing is sent until you ask for an explanation. Your key and progress stay on your machine, and there is no Vybe Tutor server.
+With Gemini, the code you select is sent to Google's Gemini API with your own API key. With a local model, it stays on your computer, unless you pick an Ollama cloud model. Nothing is sent until you ask for an explanation. Your key and progress stay on your machine, and there is no Vybe Tutor server.
 
 On Gemini's unpaid tier, Google may use what you send to improve its products, and human reviewers may read it. Paid use, and use in the EEA, the UK and Switzerland, is treated differently. Do not select passwords, keys or private code. Google requires Gemini API users to be 18 or older. See the [Gemini API terms](https://ai.google.dev/gemini-api/terms).
 
@@ -94,7 +98,7 @@ On Gemini's unpaid tier, Google may use what you send to improve its products, a
 ### Prerequisites
 - Node.js 22+
 - VS Code 1.85+
-- Google Gemini API key (from [aistudio.google.com](https://aistudio.google.com/apikey))
+- Google Gemini API key (from [aistudio.google.com](https://aistudio.google.com/apikey)), or [Ollama](https://ollama.com) for a local model
 
 ### Installation
 ```bash
@@ -123,6 +127,12 @@ npm test
 1. Open the command palette (`Cmd+Shift+P`)
 2. Run `Vybe Tutor: Set Gemini API Key`
 3. Enter your Gemini API key
+
+### Using a local model instead
+1. Install [Ollama](https://ollama.com) and run `ollama pull qwen3.5:4b`
+2. In VS Code Settings, set `vybeTutor.provider` to `ollama`
+
+No API key is needed. For Python code that can run on its own, Vybe Tutor runs it to get the right answer. For other code the model writes the answer, and a model this small is wrong fairly often, so the question says so.
 
 ### Usage
 1. Select code in the editor

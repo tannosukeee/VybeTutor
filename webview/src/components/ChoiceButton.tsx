@@ -36,7 +36,7 @@ export function ChoiceButton({ label, text, state, onClick }: ChoiceButtonProps)
       <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded text-xs font-bold border border-current">
         {state === 'correct' ? '✓' : state === 'incorrect' ? '✗' : label}
       </span>
-      <span className="flex-1">{text}</span>
+      <span className="flex-1 min-w-0 whitespace-pre-wrap break-words">{text}</span>
     </button>
   );
 }
