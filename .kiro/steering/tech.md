@@ -37,4 +37,4 @@ Vybe Tutor is an IDE extension, not a standalone web app.
 - Heavy infrastructure that does not strengthen the demo.
 
 ## API naming rule
-Use Gemini consistently. Do not introduce Claude, OpenAI, or other LLM providers unless the team explicitly changes the stack.
+Gemini is the default provider. Ollama is supported for local models. Do not add other LLM providers unless the team explicitly changes the stack.

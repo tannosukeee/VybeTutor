@@ -10,7 +10,7 @@ const steps = [
   {
     number: '02',
     title: 'Vybe explains what it does',
-    description: 'The code you selected is sent to Google\'s Gemini API, and a short, plain-language explanation appears in the sidebar with its key concepts.',
+    description: 'The code you selected goes to Google\'s Gemini API, or to a model in Ollama if you choose one. A short, plain-language explanation appears in the sidebar with its key concepts.',
     icon: '💡',
   },
   {

@@ -56,7 +56,7 @@ export default function InsideVSCode() {
               <h3 className="text-green-900 font-display font-bold text-lg mb-1">Tech stack</h3>
             </div>
             <div className="flex flex-wrap gap-2 items-center">
-              {['VS Code Extension API', 'TypeScript', 'Gemini API', 'Zod', 'Local storage'].map((t) => (
+              {['VS Code Extension API', 'TypeScript', 'Gemini API', 'Ollama', 'Zod', 'Local storage'].map((t) => (
                 <span key={t} className="font-mono text-xs text-gray-500">
                   <span className="font-bold text-green-900">{t.split(' · ')[0]}</span>
                   {t.includes(' · ') && <span> · {t.split(' · ')[1]}</span>}

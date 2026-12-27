@@ -43,8 +43,8 @@ export default function Footer() {
               Turning AI-assisted coding from a shortcut into a study tool. Built at KiroHacks 2026 by Naomi, Brian, Tan and Valerie.
             </p>
             <div className="font-mono text-xs text-gray-400 space-y-1">
-              <p>Free · Bring your own Gemini API key</p>
-              <p>Progress stored locally · Selected code sent to Google</p>
+              <p>Free · Your own Gemini API key or a local model</p>
+              <p>Progress stored locally · With Gemini, selected code is sent to Google</p>
             </div>
           </div>
 

@@ -8,7 +8,7 @@ const faqs = [
   },
   {
     q: 'Will my professor know if I use it?',
-    a: 'Vybe doesn\u2019t report usage to anyone. Your progress, streak and XP are stored locally, and the code you select is sent to Google\u2019s Gemini API. Check your course\u2019s AI policy before you use it.',
+    a: 'Vybe doesn\u2019t report usage to anyone. Your progress, streak and XP are stored locally. With Gemini, the code you select is sent to Google. With a local model, it stays on your computer, unless you pick an Ollama cloud model. Check your course\u2019s AI policy before you use it.',
   },
   {
     q: 'What languages are supported?',
@@ -20,7 +20,7 @@ const faqs = [
   },
   {
     q: 'Does my code get sent anywhere?',
-    a: 'Only the code you select, and only when you ask for an explanation. It is sent to Google\u2019s Gemini API using your own API key. Your other files are not sent, and your progress is stored locally. On Gemini\u2019s unpaid tier, Google may use what you send to improve its products, and human reviewers may read it, so do not select passwords or private code.',
+    a: 'Only the code you select, and only when you ask for an explanation. With Gemini, the default, it is sent to Google using your own API key. With a local model in Ollama, it stays on your computer, unless you pick an Ollama cloud model. Your other files are not sent, and your progress is stored locally. On Gemini\u2019s unpaid tier, Google may use what you send to improve its products, and human reviewers may read it, so do not select passwords or private code.',
   },
   {
     q: 'What happens to my streak if I skip a day?',
@@ -32,7 +32,7 @@ const faqs = [
   },
   {
     q: 'Is it free?',
-    a: 'Yes, the extension is free. You bring your own Gemini API key from Google, and Vybe asks for it the first time you explain code. Any limits or costs on that key are set by Google, which requires Gemini API users to be 18 or older.',
+    a: 'Yes, the extension is free. Gemini is the default and needs your own API key from Google. Any limits or costs on that key are set by Google, which requires Gemini API users to be 18 or older. A local model in Ollama needs no key.',
   },
 ];
 
