@@ -32,11 +32,11 @@ export default function Hero() {
               </button>
             </div>
             <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 transition-all duration-700 delay-400 ${loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-              <span className="text-gray-500 text-sm"><strong>Free</strong> · bring your own <strong>Gemini</strong> API key</span>
+              <span className="text-gray-500 text-sm"><strong>Free</strong> · use your own <strong>Gemini</strong> API key or a local model</span>
               <span className="text-gray-300">·</span>
               <span className="text-gray-500 text-sm">Progress stored locally</span>
               <span className="text-gray-300">·</span>
-              <span className="text-gray-500 text-sm">Selected code is sent to Google</span>
+              <span className="text-gray-500 text-sm">With Gemini, selected code is sent to Google</span>
             </div>
           </div>
           <div className={`flex justify-center lg:justify-end transition-all duration-1000 delay-300 ${loaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>

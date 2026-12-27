@@ -9,8 +9,8 @@ interface Feature {
 const features: Feature[] = [
   {
     icon: '⬇',
-    name: 'Free, with your own API key',
-    desc: 'Install Vybe Tutor free from the VS Code Marketplace. You bring your own Gemini API key, and Vybe asks for it the first time you explain code.',
+    name: 'Free, with Gemini or a local model',
+    desc: 'Install Vybe Tutor free from the VS Code Marketplace. Gemini is the default and needs your own API key. Or use a local model in Ollama, which needs no key.',
   },
   {
     icon: '⤷',
@@ -20,7 +20,7 @@ const features: Feature[] = [
   {
     icon: '?',
     name: 'Comprehension quizzes',
-    desc: 'Every explanation comes with a multiple-choice question about the code you selected. Want another? Ask for the next challenge.',
+    desc: 'Every explanation comes with a multiple-choice question about the code you selected. With a local model, answers about Python code that can run on its own are checked by running it. Want another? Ask for the next challenge.',
   },
   {
     icon: '★',
@@ -40,7 +40,7 @@ const features: Feature[] = [
   {
     icon: '⌘',
     name: 'Progress stored locally',
-    desc: 'Your XP, level and streak are stored locally in VS Code and never synced. The code you select is sent to Google\u2019s Gemini API, and only when you ask for an explanation.',
+    desc: 'Your XP, level and streak are stored locally in VS Code and never synced. With Gemini, the code you select is sent to Google, and only when you ask for an explanation. With a local model, it stays on your computer, unless you pick an Ollama cloud model.',
   },
 ];
 
@@ -57,7 +57,7 @@ export default function Features() {
             <em className="text-gold-500">actually</em> understand the code.
           </h2>
           <p className="text-gray-500 text-lg max-w-lg mb-14">
-            The core loop — explain → check → adapt — runs inside your editor. Your progress is stored locally; the code you select is sent to Google.
+            The core loop — explain → check → adapt — runs inside your editor. Your progress is stored locally. The code you select goes to Google with Gemini, or stays on your computer with a local model, unless you pick an Ollama cloud model.
           </p>
         </AnimateIn>
 
